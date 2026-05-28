@@ -1,108 +1,90 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar Sesión — {{ config('app.name') }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body>
+<div class="auth-wrapper">
 
-@section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-header text-center fw-bold fs-5">
-                    {{ __('Iniciar Sesión') }}
+    <div class="auth-panel">
+        <div class="auth-box">
+
+            <a href="/" class="logo">
+                <div class="logo-mark">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <span class="logo-text">{{ config('app.name') }}</span>
+            </a>
+
+            <h1 style="font-size:2rem;margin-bottom:0.4rem;">Bienvenido</h1>
+            <p style="color:var(--muted);font-size:0.9rem;margin-bottom:2rem;">Ingresa tus credenciales para continuar</p>
+
+            @if(session('error'))
+                <div class="alert alert-danger" data-dismiss="4000">{{ session('error') }}</div>
+            @endif
+
+            <form method="POST" action="{{ route('login') }}">
+                @csrf
+                <div class="form-group">
+                    <label class="form-label" for="email">Correo electrónico</label>
+                    <input id="email" type="email" name="email"
+                        class="form-control @error('email') is-invalid @enderror"
+                        value="{{ old('email') }}" required autocomplete="email" autofocus
+                        placeholder="tucorreo@ejemplo.com">
+                    @error('email')<span class="invalid-feedback">{{ $message }}</span>@enderror
                 </div>
 
-                <div class="card-body p-4">
+                <div class="form-group">
+                    <label class="form-label" for="password">Contraseña</label>
+                    <input id="password" type="password" name="password"
+                        class="form-control @error('password') is-invalid @enderror"
+                        required autocomplete="current-password" placeholder="••••••••">
+                    @error('password')<span class="invalid-feedback">{{ $message }}</span>@enderror
+                </div>
 
-                    @if(session('error'))
-                        <div class="alert alert-danger">{{ session('error') }}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+                    <div class="form-check" style="margin-bottom:0;">
+                        <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
+                        <label class="form-check-label" for="remember">Recordarme</label>
+                    </div>
+                    @if (Route::has('password.request'))
+                        <a href="{{ route('password.request') }}" class="btn-link">¿Olvidaste tu contraseña?</a>
                     @endif
-
-                    <form method="POST" action="{{ route('login') }}">
-                        @csrf
-
-                        <div class="row mb-3">
-                            <label for="email" class="col-md-4 col-form-label text-md-end">
-                                {{ __('Correo Electrónico') }}
-                            </label>
-                            <div class="col-md-6">
-                                <input id="email" type="email"
-                                    class="form-control @error('email') is-invalid @enderror"
-                                    name="email" value="{{ old('email') }}"
-                                    required autocomplete="email" autofocus>
-                                @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <label for="password" class="col-md-4 col-form-label text-md-end">
-                                {{ __('Contraseña') }}
-                            </label>
-                            <div class="col-md-6">
-                                <input id="password" type="password"
-                                    class="form-control @error('password') is-invalid @enderror"
-                                    name="password" required autocomplete="current-password">
-                                @error('password')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col-md-6 offset-md-4">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox"
-                                        name="remember" id="remember"
-                                        {{ old('remember') ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="remember">
-                                        {{ __('Recordarme') }}
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row mb-0">
-                            <div class="col-md-8 offset-md-4 d-flex align-items-center gap-3">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Ingresar') }}
-                                </button>
-                                @if (Route::has('password.request'))
-                                    <a class="btn btn-link p-0" href="{{ route('password.request') }}">
-                                        {{ __('¿Olvidaste tu contraseña?') }}
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </form>
-
-                    {{-- Separador --}}
-                    <div class="d-flex align-items-center my-4">
-                        <hr class="flex-grow-1">
-                        <span class="mx-3 text-muted small">O continúa con</span>
-                        <hr class="flex-grow-1">
-                    </div>
-
-                    {{-- Botón Google --}}
-                    <div class="d-flex justify-content-center">
-                        <a href="{{ route('google.login') }}"
-                           class="d-flex align-items-center gap-2"
-                           style="background:#fff; border:1px solid #ddd; padding:10px 28px;
-                                  border-radius:6px; color:#444; font-weight:500;
-                                  text-decoration:none; box-shadow:0 1px 4px rgba(0,0,0,0.15);
-                                  transition: box-shadow 0.2s;"
-                           onmouseover="this.style.boxShadow='0 3px 8px rgba(0,0,0,0.2)'"
-                           onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,0.15)'">
-                            <img src="https://www.google.com/favicon.ico" width="20" height="20" alt="Google">
-                            <span>Iniciar sesión con Google</span>
-                        </a>
-                    </div>
-
                 </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-bottom:1rem;">
+                    Iniciar sesión
+                </button>
+            </form>
+
+            <div class="divider">o</div>
+
+            <a href="{{ route('google.login') }}" class="btn btn-google">
+                <img src="https://www.google.com/favicon.ico" alt="Google">
+                Continuar con Google
+            </a>
+
+            <div class="auth-footer">
+                ¿No tienes cuenta? <a href="{{ route('register') }}">Regístrate gratis</a>
             </div>
+
         </div>
     </div>
+
+    <div class="auth-visual">
+        <p class="visual-quote">Tu camino académico,<br><span>organizado y simple</span></p>
+        <div class="visual-dots"><span></span><span></span><span></span></div>
+    </div>
+
 </div>
-@endsection
+</body>
+</html>

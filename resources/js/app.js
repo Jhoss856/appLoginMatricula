@@ -1,39 +1,25 @@
-/**
- * First we will load all of this project's JavaScript dependencies which
- * includes Vue and other libraries. It is a great starting point when
- * building robust, powerful web applications using Vue and Laravel.
- */
+// Fade-in on scroll
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+}, { threshold: 0.1 });
 
-import './bootstrap';
-import { createApp } from 'vue';
+document.querySelectorAll('.observe').forEach(el => observer.observe(el));
 
-/**
- * Next, we will create a fresh Vue application instance. You may then begin
- * registering components with the application instance so they are ready
- * to use in your application's views. An example is included for you.
- */
+// Auto-dismiss alerts
+document.querySelectorAll('.alert[data-dismiss]').forEach(alert => {
+    setTimeout(() => {
+        alert.style.transition = 'opacity 0.4s ease';
+        alert.style.opacity = '0';
+        setTimeout(() => alert.remove(), 400);
+    }, parseInt(alert.dataset.dismiss) || 4000);
+});
 
-const app = createApp({});
-
-import ExampleComponent from './components/ExampleComponent.vue';
-app.component('example-component', ExampleComponent);
-
-/**
- * The following block of code may be used to automatically register your
- * Vue components. It will recursively scan this directory for the Vue
- * components and automatically register them with their "basename".
- *
- * Eg. ./components/ExampleComponent.vue -> <example-component></example-component>
- */
-
-// Object.entries(import.meta.glob('./**/*.vue', { eager: true })).forEach(([path, definition]) => {
-//     app.component(path.split('/').pop().replace(/\.\w+$/, ''), definition.default);
-// });
-
-/**
- * Finally, we will attach the application instance to a HTML element with
- * an "id" attribute of "app". This element is included with the "auth"
- * scaffolding. Otherwise, you will need to add an element yourself.
- */
-
-app.mount('#app');
+// Button loading state on submit
+document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', () => {
+        const btn = form.querySelector('.btn-primary');
+        if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
+    });
+});
